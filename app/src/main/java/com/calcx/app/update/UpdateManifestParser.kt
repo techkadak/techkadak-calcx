@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonNamingStrategy
  * Parses the remote JSON update manifest into [UpdateManifest].
  * Validates required fields and rejects malformed payloads.
  */
-object UpdateManifestParser {
+class UpdateManifestParser {
 
     private val json = Json {
         ignoreUnknownKeys = true

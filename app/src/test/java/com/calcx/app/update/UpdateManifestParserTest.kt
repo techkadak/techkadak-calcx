@@ -27,7 +27,7 @@ class UpdateManifestParserTest {
 
     @Test
     fun `parses valid manifest`() {
-        val result = UpdateManifestParser.parse(validJson)
+        val result = UpdateManifestParser().parse(validJson)
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Success::class.java)
         val manifest = (result as UpdateManifestParser.ParseResult.Success).manifest
         assertThat(manifest.versionName).isEqualTo("1.2.0")
@@ -39,27 +39,27 @@ class UpdateManifestParserTest {
     @Test
     fun `rejects unsupported schema version`() {
         val bad = validJson.replace(""""schema_version": 1""", """"schema_version": 2""")
-        val result = UpdateManifestParser.parse(bad)
+        val result = UpdateManifestParser().parse(bad)
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
     }
 
     @Test
     fun `rejects non-https download url`() {
         val bad = validJson.replace("https://example.com", "http://example.com")
-        val result = UpdateManifestParser.parse(bad)
+        val result = UpdateManifestParser().parse(bad)
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
     }
 
     @Test
     fun `rejects bad sha256 length`() {
         val bad = validJson.replace("\"${"a".repeat(64)}\"", "\"abc\"")
-        val result = UpdateManifestParser.parse(bad)
+        val result = UpdateManifestParser().parse(bad)
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
     }
 
     @Test
     fun `rejects invalid json`() {
-        val result = UpdateManifestParser.parse("not json at all")
+        val result = UpdateManifestParser().parse("not json at all")
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
     }
 }
