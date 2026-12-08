@@ -55,40 +55,40 @@ class UpdateCenterViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            repository.aggregateStatus.collect { patch { it.copy(status = it) } }
+            repository.aggregateStatus.collect { value -> patch { s -> s.copy(status = value) } }
         }
         viewModelScope.launch {
-            repository.aggregateLatest.collect { patch { it.copy(latest = it) } }
+            repository.aggregateLatest.collect { value -> patch { s -> s.copy(latest = value) } }
         }
         viewModelScope.launch {
-            repository.progress.collect { patch { it.copy(progress = it) } }
+            repository.progress.collect { value -> patch { s -> s.copy(progress = value) } }
         }
         viewModelScope.launch {
-            repository.lastError.collect { patch { it.copy(lastError = it) } }
+            repository.lastError.collect { value -> patch { s -> s.copy(lastError = value) } }
         }
         viewModelScope.launch {
-            settings.lastCheck.collect { patch { it.copy(lastCheck = it) } }
+            settings.lastCheck.collect { value -> patch { s -> s.copy(lastCheck = value) } }
         }
         viewModelScope.launch {
-            settings.channel.collect { patch { it.copy(channel = it) } }
+            settings.channel.collect { value -> patch { s -> s.copy(channel = value) } }
         }
         viewModelScope.launch {
-            settings.wifiOnly.collect { patch { it.copy(wifiOnly = it) } }
+            settings.wifiOnly.collect { value -> patch { s -> s.copy(wifiOnly = value) } }
         }
         viewModelScope.launch {
-            settings.mobileDataAllowed.collect { patch { it.copy(mobileDataAllowed = it) } }
+            settings.mobileDataAllowed.collect { value -> patch { s -> s.copy(mobileDataAllowed = value) } }
         }
         viewModelScope.launch {
-            settings.autoCheck.collect { patch { it.copy(autoCheck = it) } }
+            settings.autoCheck.collect { value -> patch { s -> s.copy(autoCheck = value) } }
         }
         viewModelScope.launch {
-            settings.notifyEnabled.collect { patch { it.copy(notifyEnabled = it) } }
+            settings.notifyEnabled.collect { value -> patch { s -> s.copy(notifyEnabled = value) } }
         }
         viewModelScope.launch {
-            settings.checkFrequencyMinutes.collect { patch { it.copy(checkFrequencyMinutes = it) } }
+            settings.checkFrequencyMinutes.collect { value -> patch { s -> s.copy(checkFrequencyMinutes = value) } }
         }
         viewModelScope.launch {
-            patch { it.copy(history = historyRepo.observeAll()) }
+            patch { s -> s.copy(history = historyRepo.observeAll()) }
         }
     }
 

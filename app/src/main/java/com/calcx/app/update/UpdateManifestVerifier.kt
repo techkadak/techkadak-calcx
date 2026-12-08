@@ -18,7 +18,7 @@ import java.security.Signature
  */
 class UpdateManifestVerifier {
 
-    private data class VerifyOutcome(val valid: Boolean, val error: String?)
+    data class VerifyOutcome(val valid: Boolean, val error: String?)
 
     /**
      * Verify [manifestBytes] against [signatureBytes] with [publicKeyHex].

@@ -75,6 +75,15 @@ class UpdateDownloadManager @Inject constructor(
         workManager.cancelUniqueWork(UpdateDownloadWorker.UNIQUE_WORK)
     }
 
-    fun isDownloadRunning(): Boolean = workManager.workInfosForUniqueWork(UpdateDownloadWorker.UNIQUE_WORK).get()
-        .any { it.state == androidx.work.WorkInfo.State.RUNNING || it.state == androidx.work.WorkInfo.State.ENQUEUED }
+    fun isDownloadRunning(): Boolean {
+        return try {
+            val infos = workManager.getWorkInfosForUniqueWork(UpdateDownloadWorker.UNIQUE_WORK).get()
+            infos.any {
+                it.state == androidx.work.WorkInfo.State.RUNNING ||
+                    it.state == androidx.work.WorkInfo.State.ENQUEUED
+            }
+        } catch (e: Exception) {
+            false
+        }
+    }
 }
