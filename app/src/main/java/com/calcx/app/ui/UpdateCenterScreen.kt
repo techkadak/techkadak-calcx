@@ -125,7 +125,7 @@ fun UpdateCenterScreen(
             VersionCard(state)
             StatusCard(state)
             when (state.status) {
-                UpdateStatus.CHECKING -> CheckingSkeleton()
+                UpdateStatus.CHECKING -> CheckingSkeleton(viewModel)
                 UpdateStatus.UPDATE_AVAILABLE, UpdateStatus.UPDATE_RECOMMENDED, UpdateStatus.UPDATE_CRITICAL -> {
                     AvailableActions(viewModel, state, onOpenReleaseNotes = { subscreen = "release" })
                 }
@@ -268,7 +268,7 @@ private fun InfoCell(label: String, value: String) {
 }
 
 @Composable
-private fun CheckingSkeleton() {
+private fun CheckingSkeleton(viewModel: UpdateCenterViewModel) {
     val haptics = LocalHapticFeedback.current
     Card(
         shape = RoundedCornerShape(24.dp),

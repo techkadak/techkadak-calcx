@@ -62,8 +62,8 @@ private fun RootApp() {
     val notesViewModel: UpdateReleaseNotesViewModel = hiltViewModel()
     val whatsNew by notesViewModel.whatsNew.collectAsStateWithLifecycle()
 
-    if (whatsNew.shouldShow && whatsNew.manifest != null) {
-        val manifest = whatsNew.manifest
+    if (whatsNew.shouldShow) {
+        val manifest = whatsNew.manifest ?: return
         AlertDialog(
             onDismissRequest = { notesViewModel.markWhatsNewShown(BuildConfig.VERSION_CODE) },
             title = { Text("What's New in CALCX ${manifest.versionName}", style = MaterialTheme.typography.titleLarge) },
