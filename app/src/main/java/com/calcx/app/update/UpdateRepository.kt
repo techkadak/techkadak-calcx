@@ -55,13 +55,13 @@ class UpdateRepository @Inject constructor(
         _lastCheck.value = System.currentTimeMillis()
         settings.setLastCheck()
 
-        val outcome = if (isPlayBuild) {
-            // Play builds never check the direct manifest.
-            CheckResult.Error("Use Google Play update API")
-        } else {
-            checker.check(channel)
+        if (isPlayBuild) {
+            // Play builds never check the direct manifest; Play API handles this.
+            _status.value = UpdateStatus.UP_TO_DATE
+            return CheckResult.UpToDate
         }
 
+        val outcome = checker.check(channel)
         if (outcome.error != null) {
             _status.value = UpdateStatus.FAILED
             _lastError.value = outcome.error
@@ -118,5 +118,5 @@ class UpdateRepository @Inject constructor(
         _lastError.value = null
     }
 
-    fun observeHistory(): Flow<List<UpdateHistoryEntity>> = historyRepo.observeAll()
+    suspend fun observeHistory(): List<UpdateHistoryEntity> = historyRepo.observeAll()
 }
