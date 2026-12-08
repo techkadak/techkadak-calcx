@@ -169,7 +169,7 @@ private fun ScientificKeypad(viewModel: CalculatorViewModel) {
         keys.chunked(4).forEach { rowKeys ->
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 rowKeys.forEach { (label, action) ->
-                    KeyButton(label, action, scientific = true)
+                    KeyButton(label, scientific = true, onClick = action)
                 }
             }
         }
@@ -216,10 +216,10 @@ private fun BasicKeypad(viewModel: CalculatorViewModel) {
 @Composable
 private fun KeyButton(
     label: String,
-    onClick: () -> Unit,
     operator: Boolean = false,
     equals: Boolean = false,
-    scientific: Boolean = false
+    scientific: Boolean = false,
+    onClick: () -> Unit = {}
 ) {
     val bg = when {
         equals -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))

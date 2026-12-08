@@ -31,13 +31,6 @@ object NetworkModule {
     }
 
     @Provides
-    @Singleton
-    fun provideApkStore(): ApkStore {
-        // ApkStore lives in the data package and handles the cache directory.
-        return ApkStore()
-    }
-
-    @Provides
     fun provideManifestVerifier(): UpdateManifestVerifier = UpdateManifestVerifier()
 
     @Provides

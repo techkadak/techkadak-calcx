@@ -22,9 +22,6 @@ class InstallResultReceiver : BroadcastReceiver() {
             )
             PackageInstaller.STATUS_PENDING_USER_ACTION ->
                 ApkInstaller.InstallResult.Cancelled(message ?: "Installation cancelled")
-            PackageInstaller.STATUS_PENDING -> ApkInstaller.InstallResult.Success(
-                intent.getStringExtra(EXTRA_PACKAGE) ?: ""
-            )
             else -> ApkInstaller.InstallResult.Failure(message ?: "Install failed (status $status)")
         }
         ApkInstaller.ResultRegistry.deliver(sessionId, result)

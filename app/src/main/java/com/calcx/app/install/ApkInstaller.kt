@@ -80,7 +80,6 @@ class ApkInstaller @Inject constructor(
             val installer = pm.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(BuildConfig.APPLICATION_ID)
-                setInstallFlags(PackageInstaller.SessionParams.INSTALL_FLAG_KEEP_DATA)
             }
             val sessionId = installer.createSession(params)
             val session = installer.openSession(sessionId)

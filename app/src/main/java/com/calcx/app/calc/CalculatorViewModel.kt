@@ -72,7 +72,7 @@ class CalculatorViewModel @Inject constructor(
             CalculatorEngine.OpKind.MUL, CalculatorEngine.OpKind.DIV -> "0"
             else -> cur.display
         }
-        pushToken(kind, newExpr, newDisplay)
+        pushToken(CalculatorEngine.Token.Op(kind), newExpr, newDisplay)
     }
 
     fun inputSqrt() {
