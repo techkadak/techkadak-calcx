@@ -72,5 +72,16 @@
 
         <receiver android:name=".notify.UpdateNotificationReceiver" android:exported="false" />
         <receiver android:name=".install.InstallResultReceiver" android:exported="false" />
+
+        <!-- On-demand WorkManager initialization (we implement Configuration.Provider) -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>
