@@ -47,23 +47,67 @@ object CalculatorEngine {
         val output = ArrayDeque<BigDecimal>()
         val ops = ArrayDeque<Token>()
 
-        fun popOp(op: Token) {
+        // Apply the operator at the top of the ops stack. Returns false on error.
+        fun popAtom(): Boolean {
+            val op = ops.removeLastOrNull() ?: return true
             when (op) {
                 is Token.Op -> {
-                    val b = output.removeLastOrNull()
-                    val a = output.removeLastOrNull()
-                    if (a == null || b == null) { onError("Incomplete expression"); return }
-                    output.addLast(applyOp(op.kind, a, b, onError))
+                    when (op.kind) {
+                        OpKind.SQRT, OpKind.NEG -> {
+                            val operand = output.removeLastOrNull()
+                            if (operand == null) { onError("Incomplete expression"); return false }
+                            val value = if (op.kind == OpKind.SQRT) {
+                                if (operand.signum() < 0) { onError("√ of negative"); return false }
+                                sqrt(operand)
+                            } else {
+                                operand.negate()
+                            }
+                            output.addLast(value)
+                        }
+                        else -> {
+                            val b = output.removeLastOrNull()
+                            val a = output.removeLastOrNull()
+                            if (a == null || b == null) { onError("Incomplete expression"); return false }
+                            val result = when (op.kind) {
+                                OpKind.ADD -> a.add(b, MC)
+                                OpKind.SUB -> a.subtract(b, MC)
+                                OpKind.MUL -> a.multiply(b, MC)
+                                OpKind.DIV -> {
+                                    if (b.signum() == 0) { onError("Cannot divide by zero"); return false }
+                                    a.divide(b, MC)
+                                }
+                                OpKind.PERCENT -> a.multiply(b.divide(BigDecimal(100), MC), MC)
+                                OpKind.POW -> {
+                                    val exp = b.toInt()
+                                    var r = BigDecimal.ONE
+                                    repeat(Math.abs(exp)) { r = r.multiply(a, MC) }
+                                    if (exp < 0) BigDecimal.ONE.divide(r, MC) else r
+                                }
+                                else -> a
+                            }
+                            output.addLast(result)
+                        }
+                    }
                 }
-                Token.LParen -> onError("Unmatched parenthesis")
-                else -> { /* ignore */ }
+                Token.LParen -> { onError("Unmatched parenthesis"); return false }
+                else -> {}
             }
+            return true
         }
 
         var prev: Token? = null
         for (tok in tokens) {
             when (tok) {
-                is Token.Number -> output.addLast(tok.value)
+                is Token.Number -> {
+                    output.addLast(tok.value)
+                    // Apply a pending unary op (√ or negate) directly to this number.
+                    while (ops.isNotEmpty() && ops.last() is Token.Op &&
+                        ((ops.last() as Token.Op).kind == OpKind.SQRT ||
+                            (ops.last() as Token.Op).kind == OpKind.NEG)
+                    ) {
+                        if (!popAtom()) return null
+                    }
+                }
                 is Token.Op -> {
                     val unary = when (tok.kind) {
                         OpKind.NEG -> prev == null || prev is Token.Op || prev == Token.LParen
@@ -71,22 +115,18 @@ object CalculatorEngine {
                         else -> false
                     }
                     if (unary) {
-                        when (tok.kind) {
-                            OpKind.NEG -> ops.addLast(tok)
-                            OpKind.SQRT -> {
-                                val operand = output.removeLastOrNull()
-                                if (operand == null) { onError("√ needs operand"); return null }
-                                if (operand.signum() < 0) { onError("√ of negative"); return null }
-                                output.addLast(sqrt(operand))
-                            }
-                            else -> ops.addLast(tok)
+                        if (tok.kind == OpKind.NEG || tok.kind == OpKind.SQRT) {
+                            ops.addLast(tok)
+                        } else {
+                            ops.addLast(Token.Op(OpKind.NEG))
                         }
                     } else {
                         val prec = precedence(tok.kind)
                         while (ops.isNotEmpty() && ops.last() is Token.Op &&
-                            precedence((ops.last() as Token.Op).kind) >= prec
+                            precedence((ops.last() as Token.Op).kind) >= prec &&
+                            !(tok.kind == OpKind.POW && precedence((ops.last() as Token.Op).kind) == prec)
                         ) {
-                            popOp(ops.removeLast())
+                            if (!popAtom()) return null
                         }
                         ops.addLast(tok)
                     }
@@ -95,16 +135,24 @@ object CalculatorEngine {
                 Token.RParen -> {
                     var matched = false
                     while (ops.isNotEmpty() && ops.last() != Token.LParen) {
-                        popOp(ops.removeLast())
+                        if (!popAtom()) return null
                     }
                     if (ops.isNotEmpty()) { ops.removeLast(); matched = true }
-                    if (!matched) onError("Unmatched parenthesis")
-                    // unary negation after close paren handled by natural ordering
+                    if (!matched) { onError("Unmatched parenthesis"); return null }
+                    // Apply a unary op (√ / negate) that wrapped the parenthesized group.
+                    while (ops.isNotEmpty() && ops.last() is Token.Op &&
+                        ((ops.last() as Token.Op).kind == OpKind.SQRT ||
+                            (ops.last() as Token.Op).kind == OpKind.NEG)
+                    ) {
+                        if (!popAtom()) return null
+                    }
                 }
             }
             prev = tok
         }
-        while (ops.isNotEmpty()) popOp(ops.removeLast())
+        while (ops.isNotEmpty()) {
+            if (!popAtom()) return null
+        }
         return output.lastOrNull()
     }
 
@@ -115,27 +163,6 @@ object CalculatorEngine {
         OpKind.POW -> 4
         OpKind.SQRT, OpKind.NEG -> 5
     }
-
-    private fun applyOp(kind: OpKind, a: BigDecimal, b: BigDecimal, onError: (String) -> Unit): BigDecimal =
-        when (kind) {
-            OpKind.ADD -> a.add(b, MC)
-            OpKind.SUB -> a.subtract(b, MC)
-            OpKind.MUL -> a.multiply(b, MC)
-            OpKind.DIV -> {
-                if (b.signum() == 0) { onError("Cannot divide by zero"); BigDecimal.ZERO }
-                else a.divide(b, MC)
-            }
-            OpKind.PERCENT -> a.multiply(b.divide(BigDecimal(100), MC), MC)
-            OpKind.POW -> {
-                val exp = b.toInt()
-                var r = BigDecimal.ONE
-                // a^b via repeated multiplication for integer exponents
-                repeat(Math.abs(exp)) { r = r.multiply(a, MC) }
-                if (exp < 0) BigDecimal.ONE.divide(r, MC) else r
-            }
-            OpKind.SQRT -> sqrt(a)
-            OpKind.NEG -> a.negate()
-        }
 
     private fun sqrt(value: BigDecimal): BigDecimal {
         if (value.signum() == 0) return BigDecimal.ZERO
