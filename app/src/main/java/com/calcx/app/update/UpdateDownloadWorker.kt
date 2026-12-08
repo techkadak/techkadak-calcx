@@ -3,8 +3,8 @@ package com.calcx.app.update
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ForegroundInfo
-import androidx.work.WorkData
 import androidx.work.WorkerParameters
 import com.calcx.app.data.ApkStore
 import dagger.assisted.Assisted
@@ -114,7 +114,7 @@ class UpdateDownloadWorker @AssistedInject constructor(
                 val body = resp.body ?: return@withContext DownloadResult.Failure("Empty response body")
                 val input = body.byteStream()
                 // Use append mode for resumed downloads
-                val appendStream = partial.appendStream()
+                val appendStream = java.io.FileOutputStream(partial, true)
                 val drainBuf = ByteArray(64 * 1024)
                 var downloaded = startByte
                 var lastNotify = 0L
@@ -131,7 +131,9 @@ class UpdateDownloadWorker @AssistedInject constructor(
                                 val progress = DownloadProgress(downloaded, expectedSize, UpdateStatus.DOWNLOADING)
                                 repository.setProgress(progress)
                                 notificationManager.notifyDownloadProgress(progress.percent, versionName)
-                                setProgress(WorkData(progress.percent))
+                                setProgress(
+                                    Data.Builder().putInt("percent", progress.percent).build()
+                                )
                             }
                         }
                     }
