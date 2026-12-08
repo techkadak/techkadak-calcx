@@ -26,7 +26,7 @@ notifications.
   - Downgrade protection, HTTPS-only downloads.
 - **Reliability** — WorkManager background download, `.part` files, retry,
   storage checks, network recovery, persistent foreground notification.
-- **History** — Room-backed update history (success / cancelled / failed).
+- **History** — persistent update history (success / cancelled / failed) via DataStore.
 
 ## Getting started (developers)
 
@@ -67,8 +67,7 @@ MVVM + Repository pattern with:
 
 - Kotlin Coroutines & StateFlow
 - WorkManager (downloads + periodic checks)
-- Room (calculate history + update history)
-- DataStore (update preferences)
+- DataStore (preferences + serialized JSON history)
 - Hilt (DI)
 - OkHttp (network)
 
