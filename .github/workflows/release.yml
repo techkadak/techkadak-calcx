@@ -1,0 +1,93 @@
+name: Release signed APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name (e.g. 1.2.0)"
+        required: true
+        default: "1.2.0"
+      version_code:
+        description: "Version code (must increase)"
+        required: true
+        default: "12"
+      channel:
+        description: "Release channel"
+        required: true
+        default: "stable"
+        type: choice
+        options:
+          - stable
+          - beta
+          - developer
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Keystore restore
+        env:
+          KS: ${{ secrets.CALCX_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KS" || { echo "CALCX_KEYSTORE_BASE64 secret missing"; exit 1; }
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/calcx-release.jks"
+
+      - name: Test + build signed release APKs
+        env:
+          CALCX_KEYSTORE_PATH: ${{ runner.temp }}/calcx-release.jks
+          CALCX_KEYSTORE_PASSWORD: ${{ secrets.CALCX_KEYSTORE_PASSWORD }}
+          CALCX_KEY_ALIAS: ${{ secrets.CALCX_KEY_ALIAS }}
+          CALCX_KEY_PASSWORD: ${{ secrets.CALCX_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon \
+            :app:testDirectReleaseUnitTest \
+            :app:assemblePlayRelease \
+            :app:assembleDirectRelease \
+            -PCALCX_VERSION_NAME=${{ github.event.inputs.version }} \
+            -PCALCX_VERSION_CODE=${{ github.event.inputs.version_code }} \
+            -PCALCX_CHANNEL=${{ github.event.inputs.channel }} \
+            -PCALCX_UPDATE_SERVER=${{ vars.CALCX_UPDATE_SERVER }} \
+            -PCALCX_MANIFEST_PUBKEY=${{ vars.CALCX_MANIFEST_PUBKEY }}
+          ls -la app/build/outputs/apk/play/release/ app/build/outputs/apk/direct/release/
+
+      - name: Verify signatures
+        run: |
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs \
+            app/build/outputs/apk/play/release/app-play-release.apk | head -20
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs \
+            app/build/outputs/apk/direct/release/app-direct-release.apk | head -20
+
+      - name: Compute SHA-256 checksums
+        run: |
+          sha256sum app/build/outputs/apk/play/release/*.apk > app/play-sha256.txt
+          sha256sum app/build/outputs/apk/direct/release/*.apk > app/direct-sha256.txt
+          cat app/play-sha256.txt app/direct-sha256.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.inputs.version }}
+          name: CALCX v${{ github.event.inputs.version }} (${{ github.event.inputs.channel }})
+          body: |
+            Automated release from the CALCX developer workflow.
+
+            **Channel:** ${{ github.event.inputs.channel }}
+            **Version:** ${{ github.event.inputs.version }} (code ${{ github.event.inputs.version_code }})
+          files: |
+            app/build/outputs/apk/play/release/*.apk
+            app/build/outputs/apk/direct/release/*.apk
+            app/play-sha256.txt
+            app/direct-sha256.txt

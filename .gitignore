@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+*/build/
+captures/
+.kotlin/
+
+# Local config
+local.properties
+*.jks
+*.keystore
+keys/
+*.pem
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Server data
+server/releases/*.apk
+server/*/manifest.json.sig
+server/*/manifest.json
+!server/*/manifest.example.json
+
+# Build configs with secrets
+app/google-services.json
+__pycache__/

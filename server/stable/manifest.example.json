@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "app_name": "CALCX",
+  "package_name": "com.calcx.app",
+  "channel": "stable",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "minimum_supported_version_code": 1,
+  "published_at": "2026-12-08T10:00:00Z",
+  "mandatory": false,
+  "priority": 0,
+  "file_size_bytes": 0,
+  "download_url": "https://update.calcx.app/releases/calcx-1.0.0.apk",
+  "sha256": "PENDING_REAL_APK_SHA256",
+  "signing_certificate_sha256": "",
+  "release_notes": [
+    "Initial CALCX release"
+  ]
+}

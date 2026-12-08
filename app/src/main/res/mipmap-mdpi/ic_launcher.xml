@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#635BFF" android:pathData="M0,0 h108 v108 h-108 z" />
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.5" android:scaleY="0.5">
+        <path android:fillColor="#FFFFFF" android:pathData="M-30,-40 h60 a10,10 0 0 1 10,10 v60 a10,10 0 0 1 -10,10 h-60 a10,10 0 0 1 -10,-10 v-60 a10,10 0 0 1 10,-10 z" />
+        <path android:fillColor="#1B1F2A" android:pathData="M-24,-32 h48 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-48 a4,4 0 0 1 -4,-4 v-16 a4,4 0 0 1 4,-4 z" />
+        <path android:fillColor="#635BFF" android:pathData="M-24,-4 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#635BFF" android:pathData="M-8,-4 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#635BFF" android:pathData="M8,-4 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#635BFF" android:pathData="M24,-4 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M-24,12 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M-8,12 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M8,12 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M24,12 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M-24,28 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M-8,28 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M8,28 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+        <path android:fillColor="#8A86FF" android:pathData="M24,28 m-6,-6 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0" />
+    </group>
+</vector>
