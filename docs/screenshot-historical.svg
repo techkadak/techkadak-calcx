@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="860" viewBox="0 0 420 860">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1116"/>
+      <stop offset="1" stop-color="#151A26"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#635BFF"/>
+      <stop offset="1" stop-color="#9C6BFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="20" y="20" width="380" height="820" rx="48" fill="#1A1F2B" stroke="#2A3142" stroke-width="4"/>
+  <rect x="36" y="36" width="348" height="788" rx="34" fill="url(#bg)"/>
+  <rect x="150" y="48" width="120" height="8" rx="4" fill="#2A3142"/>
+  <text x="62" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#A8B0C4">9:41</text>
+
+  <!-- header -->
+  <text x="62" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">Release Notes</text>
+
+  <!-- release card -->
+  <rect x="62" y="150" width="296" height="330" rx="24" fill="#1B1F2A"/>
+  <text x="84" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#FFFFFF">CALCX 1.2.0</text>
+  <text x="84" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#A8B0C4">Version code 12 · stable · 8 Dec 2026</text>
+  <rect x="84" y="234" width="120" height="26" rx="13" fill="#F87171" opacity="0.18"/>
+  <text x="144" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#F87171">Mandatory</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#D6DBE7">
+    <circle cx="92" cy="288" r="4" fill="#635BFF"/><text x="110" y="294">New calculator features</text>
+    <circle cx="92" cy="322" r="4" fill="#635BFF"/><text x="110" y="328">Improved private vault</text>
+    <circle cx="92" cy="356" r="4" fill="#635BFF"/><text x="110" y="362">Updated customization options</text>
+    <circle cx="92" cy="390" r="4" fill="#635BFF"/><text x="110" y="396">Security improvements</text>
+    <circle cx="92" cy="424" r="4" fill="#635BFF"/><text x="110" y="430">Performance improvements</text>
+  </g>
+
+  <!-- history -->
+  <text x="62" y="530" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Update History</text>
+  <rect x="62" y="546" width="296" height="170" rx="24" fill="#1B1F2A"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="82" y="566" width="10" height="10" rx="5" fill="#4ADE80"/>
+    <text x="102" y="576" font-size="15" font-weight="700" fill="#FFFFFF">1.0.0 → 1.2.0</text>
+    <text x="338" y="576" text-anchor="end" font-size="12" font-weight="700" fill="#4ADE80">SUCCESS</text>
+    <text x="102" y="598" font-size="13" fill="#A8B0C4">Code 12 · stable · 8 Dec 2026</text>
+
+    <rect x="82" y="626" width="10" height="10" rx="5" fill="#9AA0AE"/>
+    <text x="102" y="636" font-size="15" font-weight="700" fill="#FFFFFF">1.0.0 → 1.1.0</text>
+    <text x="338" y="636" text-anchor="end" font-size="12" font-weight="700" fill="#9AA0AE">CANCELLED</text>
+    <text x="102" y="658" font-size="13" fill="#A8B0C4">Code 11 · beta · 2 Dec 2026</text>
+
+    <rect x="82" y="686" width="10" height="10" rx="5" fill="#F87171"/>
+    <text x="102" y="696" font-size="15" font-weight="700" fill="#FFFFFF">1.0.0 → 1.0.2</text>
+    <text x="338" y="696" text-anchor="end" font-size="12" font-weight="700" fill="#F87171">FAILED</text>
+    <text x="102" y="718" font-size="13" fill="#A8B0C4">Code 3 · stable · 25 Nov 2026</text>
+  </g>
+</svg>
