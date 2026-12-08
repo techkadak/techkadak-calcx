@@ -171,4 +171,5 @@ kapt { correctErrorTypes = true }
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
+    arg("room.log", "true")
 }
