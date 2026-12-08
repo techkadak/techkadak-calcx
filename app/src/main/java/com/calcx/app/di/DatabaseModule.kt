@@ -5,7 +5,6 @@ import androidx.room.Room
 import com.calcx.app.data.CalcXDatabase
 import com.calcx.app.data.HistoryDao
 import com.calcx.app.update.UpdateHistoryDao
-import com.calcx.app.update.UpdateHistoryEntity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,7 +28,4 @@ object DatabaseModule {
 
     @Provides
     fun provideUpdateHistoryDao(db: CalcXDatabase): UpdateHistoryDao = db.updateHistoryDao()
-
-    @Provides
-    fun provideUpdateHistoryEntityFactory(): UpdateHistoryEntity.Factory = UpdateHistoryEntity.Factory()
 }

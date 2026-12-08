@@ -8,8 +8,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class UpdateHistoryRepository @Inject constructor(
-    private val dao: UpdateHistoryDao,
-    private val factory: UpdateHistoryEntity.Factory
+    private val dao: UpdateHistoryDao
 ) {
     fun observeAll(): kotlinx.coroutines.flow.Flow<List<UpdateHistoryEntity>> = dao.observeAll()
 
@@ -23,13 +22,13 @@ class UpdateHistoryRepository @Inject constructor(
         result: UpdateResult
     ) {
         dao.insert(
-            factory.create(
+            UpdateHistoryEntity(
                 previousVersion = previousVersion,
                 installedVersion = installedVersion,
                 versionCode = versionCode,
-                channel = channel,
+                channel = channel.id,
                 downloadedAt = System.currentTimeMillis(),
-                result = result
+                result = result.name
             )
         )
     }

@@ -13,22 +13,4 @@ data class UpdateHistoryEntity(
     val downloadedAt: Long,
     val result: String,
     val timestamp: Long = System.currentTimeMillis()
-) {
-    class Factory {
-        fun create(
-            previousVersion: String,
-            installedVersion: String,
-            versionCode: Int,
-            channel: UpdateChannel,
-            downloadedAt: Long,
-            result: UpdateResult
-        ) = UpdateHistoryEntity(
-            previousVersion = previousVersion,
-            installedVersion = installedVersion,
-            versionCode = versionCode,
-            channel = channel.id,
-            downloadedAt = downloadedAt,
-            result = result.name
-        )
-    }
-}
+)
