@@ -77,7 +77,11 @@ class CalculatorViewModel @Inject constructor(
 
     fun inputSqrt() {
         val cur = _state.value
-        pushToken(CalculatorEngine.OpKind.SQRT, cur.expression + " √(", "√(")
+        pushToken(
+            CalculatorEngine.Token.Op(CalculatorEngine.OpKind.SQRT),
+            cur.expression + " √(",
+            "√("
+        )
     }
 
     fun inputParenthesis(open: Boolean) {

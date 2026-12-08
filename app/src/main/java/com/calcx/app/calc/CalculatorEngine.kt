@@ -137,11 +137,11 @@ object CalculatorEngine {
             OpKind.NEG -> a.negate()
         }
 
-    private fun sqrt(x: BigDecimal): BigDecimal {
-        if (x.signum() == 0) return BigDecimal.ZERO
-        var guess = BigDecimal(Math.sqrt(x.doubleValue()))
+    private fun sqrt(value: BigDecimal): BigDecimal {
+        if (value.signum() == 0) return BigDecimal.ZERO
+        var guess = BigDecimal(java.lang.Math.sqrt(value.toDouble()))
         repeat(20) {
-            guess = guess.add(x.divide(guess, MC), MC).divide(BigDecimal(2), MC)
+            guess = guess.add(value.divide(guess, MC), MC).divide(BigDecimal(2), MC)
         }
         return guess.round(MathContext(16))
     }
