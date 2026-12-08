@@ -53,8 +53,30 @@ data class UpdateManifest(
     @SerialName("download_url") val downloadUrl: String = "",
     @SerialName("sha256") val sha256: String = "",
     @SerialName("signing_certificate_sha256") val signingCertificateSha256: String = "",
-    @SerialName("release_notes") val releaseNotes: List<String> = emptyList()
+    @SerialName("release_notes") val releaseNotes: List<String> = emptyList(),
+    /** Optional phased rollout: percentage 0..100. Absent = 100. */
+    @SerialName("rollout_percent") val rolloutPercent: Int? = null
 )
+
+/** Rollout eligibility for a device (deterministic, no personal data). */
+object RolloutGate {
+    /**
+     * Deterministic bucket 0..99 from stable device/build identity.
+     * A release is eligible when bucket < rolloutPercent.
+     */
+    fun bucket(seed: String): Int {
+        var h = 0
+        for (c in seed) {
+            h = (h * 31 + c.code) and 0x7fffffff
+        }
+        return h % 100
+    }
+
+    fun isEligible(seed: String, rolloutPercent: Int?): Boolean {
+        val p = rolloutPercent ?: 100
+        return p >= 100 || bucket(seed) < p
+    }
+}
 
 /** Fully parsed + verified manifest, plus metadata for the UI. */
 data class VerifiedUpdate(
@@ -74,11 +96,23 @@ sealed class CheckResult {
 data class DownloadProgress(
     val downloadedBytes: Long = 0,
     val totalBytes: Long = 0,
-    val status: UpdateStatus = UpdateStatus.DOWNLOAD_WAITING
+    val status: UpdateStatus = UpdateStatus.DOWNLOAD_WAITING,
+    val speedBytesPerSec: Double = 0.0
 ) {
     val fraction: Float
         get() = if (totalBytes > 0) (downloadedBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else 0f
     val percent: Int get() = (fraction * 100).toInt()
+    val speedLabel: String
+        get() = formatSpeed(speedBytesPerSec)
+
+    private fun formatSpeed(bytesPerSec: Double): String {
+        if (bytesPerSec <= 0) return "—"
+        return when {
+            bytesPerSec >= 1024 * 1024 -> String.format(java.util.Locale.US, "%.1f MB/s", bytesPerSec / (1024.0 * 1024.0))
+            bytesPerSec >= 1024 -> String.format(java.util.Locale.US, "%.0f KB/s", bytesPerSec / 1024.0)
+            else -> String.format(java.util.Locale.US, "%.0f B/s", bytesPerSec)
+        }
+    }
 }
 
 /** A single entry in local update history. */

@@ -33,6 +33,7 @@ class UpdateSettingsRepository @Inject constructor(
         val LAST_CHECK = longPreferencesKey("last_check")
         val SEEN_RELEASE_NOTES = stringPreferencesKey("seen_release_notes")
         val SHOWN_WHATSNEW_FOR = intPreferencesKey("shown_whatsnew_for")
+        val LAST_MANIFEST = stringPreferencesKey("last_manifest_json")
     }
 
     val autoCheck: Flow<Boolean> = context.updateDataStore.data.map { it[Keys.AUTO_CHECK] ?: true }
@@ -92,6 +93,13 @@ class UpdateSettingsRepository @Inject constructor(
 
     val shownWhatsNewFor: Flow<Int> =
         context.updateDataStore.data.map { it[Keys.SHOWN_WHATSNEW_FOR] ?: -1 }
+
+    val lastManifestJson: Flow<String?> =
+        context.updateDataStore.data.map { it[Keys.LAST_MANIFEST] }
+
+    suspend fun setLastManifestJson(json: String) {
+        context.updateDataStore.edit { it[Keys.LAST_MANIFEST] = json }
+    }
 
     suspend fun setShownWhatsNewFor(versionCode: Int) {
         context.updateDataStore.edit { it[Keys.SHOWN_WHATSNEW_FOR] = versionCode }

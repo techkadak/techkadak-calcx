@@ -62,4 +62,26 @@ class UpdateManifestParserTest {
         val result = UpdateManifestParser().parse("not json at all")
         assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
     }
+
+    @Test
+    fun `accepts rollout percent`() {
+        val withRollout = validJson.replaceFirst(
+            "\"release_notes\"",
+            "\"rollout_percent\": 25, \"release_notes\""
+        )
+        val result = UpdateManifestParser().parse(withRollout)
+        assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Success::class.java)
+        val manifest = (result as UpdateManifestParser.ParseResult.Success).manifest
+        assertThat(manifest.rolloutPercent).isEqualTo(25)
+    }
+
+    @Test
+    fun `rejects rollout percent out of range`() {
+        val bad = validJson.replaceFirst(
+            "\"release_notes\"",
+            "\"rollout_percent\": 125, \"release_notes\""
+        )
+        val result = UpdateManifestParser().parse(bad)
+        assertThat(result).isInstanceOf(UpdateManifestParser.ParseResult.Error::class.java)
+    }
 }

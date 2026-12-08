@@ -1,6 +1,7 @@
 package com.calcx.app.update
 
 import com.calcx.app.BuildConfig
+import android.os.Build
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,6 +76,21 @@ class UpdateRepository @Inject constructor(
 
         val manifest = outcome.manifest ?: return CheckResult.Error("No manifest")
         _latest.value = manifest
+
+        // Persist last-known manifest for the What's New flow.
+        runCatching {
+            settings.setLastManifestJson(
+                kotlinx.serialization.json.Json { prettyPrint = true }
+                    .encodeToString(UpdateManifest.serializer(), manifest)
+            )
+        }
+
+        // Phased rollout gate: deterministic per-device bucket.
+        val seed = BuildConfig.APPLICATION_ID + "#" + manifest.versionCode + "#" + Build.FINGERPRINT
+        if (!RolloutGate.isEligible(seed, manifest.rolloutPercent)) {
+            _status.value = UpdateStatus.UP_TO_DATE
+            return CheckResult.UpToDate
+        }
 
         val installed = BuildConfig.VERSION_CODE
         return if (manifest.versionCode <= installed) {

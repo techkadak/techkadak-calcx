@@ -37,6 +37,8 @@ class UpdateManifestParser {
                 manifest.sha256.isBlank() -> ParseResult.Error("Missing sha256 checksum")
                 manifest.sha256.length != 64 -> ParseResult.Error("Invalid sha256 checksum length")
                 manifest.fileSizeBytes <= 0 -> ParseResult.Error("Invalid file size")
+                manifest.rolloutPercent != null && (manifest.rolloutPercent < 0 || manifest.rolloutPercent > 100) ->
+                    ParseResult.Error("Invalid rollout percent")
                 else -> ParseResult.Success(manifest)
             }
         } catch (e: Exception) {

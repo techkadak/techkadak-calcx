@@ -118,6 +118,9 @@ class UpdateDownloadWorker @AssistedInject constructor(
                 val drainBuf = ByteArray(64 * 1024)
                 var downloaded = startByte
                 var lastNotify = 0L
+                var lastBytes = startByte
+                var lastTs = System.currentTimeMillis()
+                var speed = 0.0
 
                 input.use {
                     appendStream.use { out ->
@@ -128,7 +131,17 @@ class UpdateDownloadWorker @AssistedInject constructor(
                             downloaded += n
                             if (downloaded - lastNotify > 256 * 1024) {
                                 lastNotify = downloaded
-                                val progress = DownloadProgress(downloaded, expectedSize, UpdateStatus.DOWNLOADING)
+                                val now = System.currentTimeMillis()
+                                val elapsed = (now - lastTs).coerceAtLeast(1) / 1000.0
+                                speed = (downloaded - lastBytes) / elapsed
+                                lastBytes = downloaded
+                                lastTs = now
+                                val progress = DownloadProgress(
+                                    downloadedBytes = downloaded,
+                                    totalBytes = expectedSize,
+                                    status = UpdateStatus.DOWNLOADING,
+                                    speedBytesPerSec = speed
+                                )
                                 repository.setProgress(progress)
                                 notificationManager.notifyDownloadProgress(progress.percent, versionName)
                                 setProgress(

@@ -41,8 +41,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,6 +125,7 @@ fun UpdateCenterScreen(
             VersionCard(state)
             StatusCard(state)
             when (state.status) {
+                UpdateStatus.CHECKING -> CheckingSkeleton()
                 UpdateStatus.UPDATE_AVAILABLE, UpdateStatus.UPDATE_RECOMMENDED, UpdateStatus.UPDATE_CRITICAL -> {
                     AvailableActions(viewModel, state, onOpenReleaseNotes = { subscreen = "release" })
                 }
@@ -264,11 +268,51 @@ private fun InfoCell(label: String, value: String) {
 }
 
 @Composable
+private fun CheckingSkeleton() {
+    val haptics = LocalHapticFeedback.current
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(20.dp).fillMaxWidth()) {
+            Text(
+                "Checking for updates…",
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().height(8.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Fetching the latest release manifest",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
+            Spacer(Modifier.height(4.dp))
+            FilledTonalButton(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    viewModel.checkForUpdates()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Check again")
+            }
+        }
+    }
+}
+
+@Composable
 private fun AvailableActions(
     viewModel: UpdateCenterViewModel,
     state: UpdateCenterUiState,
     onOpenReleaseNotes: () -> Unit
 ) {
+    val haptics = LocalHapticFeedback.current
     val latest = state.latest ?: return
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -291,7 +335,10 @@ private fun AvailableActions(
             }
             Spacer(Modifier.height(16.dp))
             Button(
-                onClick = viewModel::startDownload,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.startDownload()
+                },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -302,7 +349,10 @@ private fun AvailableActions(
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
-                onClick = { viewModel.startDownload() },
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    viewModel.startDownload()
+                },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -340,7 +390,7 @@ private fun DownloadCard(state: UpdateCenterUiState, viewModel: UpdateCenterView
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "${formatSize(state.progress.downloadedBytes)} / ${formatSize(state.progress.totalBytes)}",
+                "${formatSize(state.progress.downloadedBytes)} / ${formatSize(state.progress.totalBytes)} · ${state.progress.speedLabel}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -385,6 +435,7 @@ private fun CircularProgressIndicator(progress: DownloadProgress) {
 
 @Composable
 private fun ReadyCard(viewModel: UpdateCenterViewModel, state: UpdateCenterUiState) {
+    val haptics = LocalHapticFeedback.current
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
@@ -402,7 +453,10 @@ private fun ReadyCard(viewModel: UpdateCenterViewModel, state: UpdateCenterUiSta
             Spacer(Modifier.height(12.dp))
             if (state.status != UpdateStatus.VERIFYING) {
                 Button(
-                    onClick = viewModel::installUpdate,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        viewModel.installUpdate()
+                    },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -422,7 +476,7 @@ private fun ErrorCard(state: UpdateCenterUiState, viewModel: UpdateCenterViewMod
         Column(Modifier.padding(20.dp).fillMaxWidth()) {
             Text("Update failed", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            Text(state.lastError ?: "Something went wrong", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            Text(friendlyError(state.lastError), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
             Row {
                 FilledTonalButton(onClick = viewModel::checkForUpdates) {
@@ -465,6 +519,10 @@ private fun SettingsCard(
             SwitchRow("Download over Wi-Fi only", state.wifiOnly, viewModel::setWifiOnly)
             SwitchRow("Allow mobile data downloads", state.mobileDataAllowed, viewModel::setMobileDataAllowed)
             Spacer(Modifier.height(8.dp))
+            FrequencyRow(state.checkFrequencyMinutes, viewModel::setCheckFrequency)
+            Spacer(Modifier.height(8.dp))
+            ClearTempRow(viewModel)
+            Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onOpenHistory).padding(4.dp),
@@ -478,6 +536,60 @@ private fun SettingsCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FrequencyRow(currentMinutes: Int, onSelect: (Int) -> Unit) {
+    val options = listOf(60 to "Hourly", 240 to "Every 4 hours", 1440 to "Daily", 10080 to "Weekly")
+    val currentLabel = options.firstOrNull { it.first == currentMinutes }?.second ?: "Every 4 hours"
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Check frequency", fontSize = 14.sp)
+        Text(
+            currentLabel,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                    val idx = options.indexOfFirst { it.first == currentMinutes }
+                    val next = options[(idx + 1) % options.size].first
+                    onSelect(next)
+                }
+                .padding(6.dp)
+        )
+    }
+}
+
+@Composable
+private fun ClearTempRow(viewModel: UpdateCenterViewModel) {
+    var cleared by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(if (cleared) "Temporary files cleared ✓" else "Clear temporary update files", fontSize = 14.sp)
+        Text(
+            "Clear",
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                    viewModel.clearTemporaryFiles()
+                    cleared = true
+                }
+                .padding(6.dp)
+        )
     }
 }
 
@@ -541,6 +653,26 @@ private fun statusLabel(status: UpdateStatus): String = when (status) {
     UpdateStatus.COMPLETED -> "Update completed"
     UpdateStatus.FAILED -> "Update failed"
     UpdateStatus.CANCELLED -> "Update cancelled"
+}
+
+/** Maps raw internal error strings to friendly, user-facing messages. */
+private fun friendlyError(raw: String?): String {
+    val r = raw?.lowercase() ?: return "Something went wrong. Please try again."
+    return when {
+        "unable to resolve host" in r || "network" in r ->
+            "No internet connection. Check your connection and try again."
+        "timeout" in r || "timed out" in r ->
+            "The update server took too long to respond. Try again later."
+        "server error 5" in r || "server error 4" in r -> "The update server is busy. Try again later."
+        "signature" in r -> "The update could not be verified. This release may be tampered with."
+        "checksum" in r -> "The download was corrupted. Please retry the download."
+        "certificate" in r -> "This update is not signed by CALCX. Download rejected."
+        "downgrade" in r -> "This update is older than your current version."
+        "storage" in r || "space" in r -> "Not enough storage space on your device."
+        "package" in r -> "This update does not match CALCX."
+        "manifest" in r -> "The update information is invalid. Server may be misconfigured."
+        else -> r.replaceFirstChar { it.uppercase() } + " Please try again."
+    }
 }
 
 private fun formatSize(bytes: Long): String {

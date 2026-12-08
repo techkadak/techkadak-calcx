@@ -4,10 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+data class WhatsNewState(
+    val manifest: UpdateManifest? = null,
+    val shouldShow: Boolean = false
+)
 
 /**
  * Handles the release-notes and "What's New" flows, including showing the
@@ -23,6 +31,26 @@ class UpdateReleaseNotesViewModel @Inject constructor(
 
     private val _shownWhatNewFor = MutableStateFlow(-1)
     val shownWhatsNewFor: StateFlow<Int> = _shownWhatNewFor.asStateFlow()
+
+    val whatsNew: StateFlow<WhatsNewState> = combine(
+        settings.lastManifestJson,
+        settings.shownWhatsNewFor
+    ) { json, shown ->
+        val manifest = json?.let { raw ->
+            runCatching {
+                kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                    .decodeFromString(UpdateManifest.serializer(), raw)
+            }.getOrNull()
+        }
+        val installedCode = com.calcx.app.BuildConfig.VERSION_CODE
+        WhatsNewState(
+            manifest = manifest,
+            shouldShow = manifest != null &&
+                shown != installedCode &&
+                manifest.versionCode > com.calcx.app.BuildConfig.VERSION_CODE - 1 && // never older than installed
+                manifest.versionCode <= installedCode
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WhatsNewState())
 
     init {
         viewModelScope.launch {
