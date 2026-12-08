@@ -99,8 +99,10 @@ class PlayInAppUpdateManager(private val context: Context) {
     }
 
     fun cancelUpdate() {
-        appUpdateManager.cancelUpdate()
+        // AppUpdateManager exposes no public cancelUpdate API on this version;
+        // we reset local state and let the next check re-evaluate.
         _status.value = PlayStatus.IDLE
+        _progress.value = 0f
     }
 
     companion object {

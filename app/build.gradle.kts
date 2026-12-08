@@ -149,6 +149,7 @@ dependencies {
     // Google Play In-App Updates (play flavor only; explicit config names)
     add("playImplementation", "com.google.android.play:app-update:2.1.0")
     add("playImplementation", "com.google.android.play:app-update-ktx:2.1.0")
+    add("playImplementation", "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
     // Tests
     testImplementation("junit:junit:4.13.2")
