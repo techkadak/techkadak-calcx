@@ -4,15 +4,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Records update attempts (success, cancelled, failed) in local history.
+ * Records update attempts (success, cancelled, failed) in persistent history.
  */
 @Singleton
 class UpdateHistoryRepository @Inject constructor(
-    private val dao: UpdateHistoryDao
+    private val store: UpdateHistoryStore
 ) {
-    suspend fun observeAll(): List<UpdateHistoryEntity> = dao.getAll()
+    suspend fun observeAll(): List<UpdateHistoryEntity> = store.getAll()
 
-    suspend fun getAll(): List<UpdateHistoryEntity> = dao.getAll()
+    suspend fun getAll(): List<UpdateHistoryEntity> = store.getAll()
 
     suspend fun record(
         previousVersion: String,
@@ -21,7 +21,7 @@ class UpdateHistoryRepository @Inject constructor(
         channel: UpdateChannel,
         result: UpdateResult
     ) {
-        dao.insert(
+        store.insert(
             UpdateHistoryEntity(
                 previousVersion = previousVersion,
                 installedVersion = installedVersion,
@@ -33,5 +33,5 @@ class UpdateHistoryRepository @Inject constructor(
         )
     }
 
-    suspend fun clear() = dao.clear()
+    suspend fun clear() = store.clear()
 }

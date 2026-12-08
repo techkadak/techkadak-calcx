@@ -2,7 +2,7 @@ package com.calcx.app.calc
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calcx.app.data.HistoryDao
+import com.calcx.app.data.HistoryStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ data class CalcUiState(
 
 @HiltViewModel
 class CalculatorViewModel @Inject constructor(
-    private val historyDao: HistoryDao
+    private val historyStore: HistoryStore
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CalcUiState())
@@ -36,13 +36,13 @@ class CalculatorViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _state.value = _state.value.copy(history = historyDao.getAll())
+            _state.value = _state.value.copy(history = historyStore.getAll())
         }
     }
 
     fun refreshHistory() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(history = historyDao.getAll())
+            _state.value = _state.value.copy(history = historyStore.getAll())
         }
     }
 
@@ -118,7 +118,7 @@ class CalculatorViewModel @Inject constructor(
         val value = result.value ?: return
         val formatted = CalculatorEngine.format(value)
         viewModelScope.launch {
-            historyDao.insert(
+            historyStore.insert(
                 CalcHistoryEntity(
                     expression = current.expression.ifBlank { formatted },
                     result = formatted

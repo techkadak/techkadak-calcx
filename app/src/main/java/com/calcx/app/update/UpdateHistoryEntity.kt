@@ -1,11 +1,10 @@
 package com.calcx.app.update
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
-@Entity(tableName = "update_history")
+@Serializable
 data class UpdateHistoryEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
     val previousVersion: String,
     val installedVersion: String,
     val versionCode: Int,

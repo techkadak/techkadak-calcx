@@ -1,11 +1,10 @@
 package com.calcx.app.calc
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
-@Entity(tableName = "calc_history")
+@Serializable
 data class CalcHistoryEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
     val expression: String,
     val result: String,
     val timestamp: Long = System.currentTimeMillis()
