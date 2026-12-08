@@ -20,10 +20,10 @@ import javax.inject.Singleton
 @Singleton
 class UpdateChecker @Inject constructor(
     private val client: OkHttpClient,
-    private val parser: UpdateManifestParser,
     private val verifier: UpdateManifestVerifier,
     private val channelManager: UpdateChannelManager
 ) {
+    private val parser = UpdateManifestParser()
 
     data class CheckOutcome(
         val manifest: UpdateManifest?,
