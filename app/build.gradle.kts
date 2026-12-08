@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.kotlin.kapt")
     id("com.google.dagger.hilt.android")
 }
 
@@ -146,9 +147,9 @@ dependencies {
     // Ed25519 signature verification (pure Kotlin, no native)
     implementation("net.i2p.crypto:eddsa:0.3.0")
 
-    // Google Play In-App Updates (play flavor only)
-    playImplementation("com.google.android.play:app-update:2.1.0")
-    playImplementation("com.google.android.play:app-update-ktx:2.1.0")
+    // Google Play In-App Updates (play flavor only; explicit config names)
+    add("playImplementation", "com.google.android.play:app-update:2.1.0")
+    add("playImplementation", "com.google.android.play:app-update-ktx:2.1.0")
 
     // Tests
     testImplementation("junit:junit:4.13.2")
