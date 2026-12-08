@@ -53,7 +53,7 @@ class UpdateCenterViewModel @Inject constructor(
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-    fun {
+    init {
         viewModelScope.launch {
             repository.aggregateStatus.collect { patch { it.copy(status = it) } }
         }
