@@ -10,7 +10,7 @@ import javax.inject.Singleton
 class UpdateHistoryRepository @Inject constructor(
     private val dao: UpdateHistoryDao
 ) {
-    fun observeAll(): kotlinx.coroutines.flow.Flow<List<UpdateHistoryEntity>> = dao.observeAll()
+    suspend fun observeAll(): List<UpdateHistoryEntity> = dao.getAll()
 
     suspend fun getAll(): List<UpdateHistoryEntity> = dao.getAll()
 

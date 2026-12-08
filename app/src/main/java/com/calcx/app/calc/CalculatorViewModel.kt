@@ -5,10 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.calcx.app.data.HistoryDao
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -31,11 +29,22 @@ class CalculatorViewModel @Inject constructor(
     private val _state = MutableStateFlow(CalcUiState())
     val state: StateFlow<CalcUiState> = _state.asStateFlow()
 
-    val history: StateFlow<List<CalcHistoryEntity>> = historyDao.observeAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val history: StateFlow<List<CalcHistoryEntity>> = MutableStateFlow(emptyList())
 
     private val tokens = mutableListOf<CalculatorEngine.Token>()
     private val tokenText = mutableListOf<String>()
+
+    init {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(history = historyDao.getAll())
+        }
+    }
+
+    fun refreshHistory() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(history = historyDao.getAll())
+        }
+    }
 
     fun inputDigit(digit: String) {
         val cur = _state.value
@@ -115,6 +124,7 @@ class CalculatorViewModel @Inject constructor(
                     result = formatted
                 )
             )
+            refreshHistory()
         }
         _state.value = current.copy(
             display = formatted,
@@ -133,7 +143,6 @@ class CalculatorViewModel @Inject constructor(
 
     private fun updateDisplay(display: String, expression: String) {
         _state.value = _state.value.copy(display = display, expression = expression)
-        // keep token model in sync
         if (expression.isNotEmpty()) {
             rebuildTokensFromExpression(expression)
         }
@@ -142,7 +151,6 @@ class CalculatorViewModel @Inject constructor(
     private fun rebuildTokensFromExpression(expr: String) {
         tokens.clear()
         tokenText.clear()
-        // lightweight parser for display sync
         val parts = expr.split(" ")
         for (p in parts) {
             if (p.isBlank()) continue
@@ -166,7 +174,6 @@ class CalculatorViewModel @Inject constructor(
     }
 
     private fun addToken(symbol: String) {
-        // simple validation to avoid double operators
         val last = tokens.lastOrNull()
         if (last is CalculatorEngine.Token.Op) return
     }
@@ -175,7 +182,7 @@ class CalculatorViewModel @Inject constructor(
         when (token) {
             is CalculatorEngine.Token.Op -> {
                 val last = tokens.lastOrNull()
-                if (last is CalculatorEngine.Token.Op) return // avoid double op
+                if (last is CalculatorEngine.Token.Op) return
             }
             else -> {}
         }
@@ -185,7 +192,6 @@ class CalculatorViewModel @Inject constructor(
     }
 
     private fun restoredDisplay(expr: String): String {
-        // Take the last number token
         val lastNum = tokens.lastOrNull()
         return when (lastNum) {
             is CalculatorEngine.Token.Number -> CalculatorEngine.format(lastNum.value)

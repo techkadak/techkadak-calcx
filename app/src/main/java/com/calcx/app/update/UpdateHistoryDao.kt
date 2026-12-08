@@ -4,13 +4,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UpdateHistoryDao {
-    @Query("SELECT * FROM update_history ORDER BY timestamp DESC LIMIT 200")
-    fun observeAll(): Flow<List<UpdateHistoryEntity>>
-
     @Query("SELECT * FROM update_history ORDER BY timestamp DESC LIMIT 200")
     suspend fun getAll(): List<UpdateHistoryEntity>
 

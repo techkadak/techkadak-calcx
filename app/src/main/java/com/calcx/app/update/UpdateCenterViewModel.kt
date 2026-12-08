@@ -88,7 +88,7 @@ class UpdateCenterViewModel @Inject constructor(
             settings.checkFrequencyMinutes.collect { patch { it.copy(checkFrequencyMinutes = it) } }
         }
         viewModelScope.launch {
-            historyRepo.observeAll().collect { patch { it.copy(history = it) } }
+            patch { it.copy(history = historyRepo.observeAll()) }
         }
     }
 
