@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,7 +100,7 @@ fun UpdateCenterScreen(
                 title = { Text("Update Center", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -206,7 +209,13 @@ private fun StatusCard(state: UpdateCenterUiState) {
                     Modifier
                         .size(12.dp)
                         .clip(CircleShape)
-                        .background(statusColor(state.status))
+                        .background(
+                            statusColor(
+                                state.status,
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.error
+                            )
+                        )
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -346,20 +355,22 @@ private fun DownloadCard(state: UpdateCenterUiState, viewModel: UpdateCenterView
 @Composable
 private fun CircularProgressIndicator(progress: DownloadProgress) {
     val animated by animateFloatAsState(progress.fraction, label = "progress")
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val progressColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier.size(120.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawArc(
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = trackColor,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
                 style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
             )
             drawArc(
-                color = MaterialTheme.colorScheme.primary,
+                color = progressColor,
                 startAngle = -90f,
                 sweepAngle = 360f * animated,
                 useCenter = false,
@@ -479,7 +490,7 @@ private fun SettingRow(label: String, selected: Boolean, onClick: () -> Unit) {
         Text(label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
         if (selected) {
             Icon(
-                androidx.compose.material.icons.Icons.Default.CheckCircle,
+                Icons.Default.CheckCircle,
                 contentDescription = "Selected",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
@@ -503,13 +514,13 @@ private fun SwitchRow(label: String, checked: Boolean, onToggle: (Boolean) -> Un
     }
 }
 
-private fun statusColor(status: UpdateStatus): Color = when (status) {
+private fun statusColor(status: UpdateStatus, accent: Color, error: Color): Color = when (status) {
     UpdateStatus.UP_TO_DATE -> Color(0xFF2E7D32)
     UpdateStatus.UPDATE_CRITICAL -> Color(0xFFD32F2F)
-    UpdateStatus.UPDATE_AVAILABLE, UpdateStatus.UPDATE_RECOMMENDED -> MaterialTheme.colorScheme.primary
+    UpdateStatus.UPDATE_AVAILABLE, UpdateStatus.UPDATE_RECOMMENDED -> accent
     UpdateStatus.COMPLETED -> Color(0xFF2E7D32)
-    UpdateStatus.FAILED -> MaterialTheme.colorScheme.error
-    else -> MaterialTheme.colorScheme.onSurfaceVariant
+    UpdateStatus.FAILED -> error
+    else -> Color(0xFF9AA0AE)
 }
 
 private fun statusLabel(status: UpdateStatus): String = when (status) {

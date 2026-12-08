@@ -32,7 +32,4 @@ object NetworkModule {
 
     @Provides
     fun provideManifestVerifier(): UpdateManifestVerifier = UpdateManifestVerifier()
-
-    @Provides
-    fun provideUpdateSettingsRepository(): UpdateSettingsRepository = UpdateSettingsRepository()
 }
